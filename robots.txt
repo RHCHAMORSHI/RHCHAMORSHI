@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rhchamorshi.github.io/RHCHAMORSHI/sitemap.xml
