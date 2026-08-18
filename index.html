@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <title>शासकीय ग्रामीण रुग्णालय चामोर्शी | Rural Hospital Chamorshi Digital Portal</title>
+  <meta name="description" content="शासकीय ग्रामीण रुग्णालय चामोर्शी (RH Chamorshi) - डिजिटल एक्स-रे, टेलिकन्सल्टेशन, AI संगणक मदत व मेडिकल रिपोर्ट पोर्टल.">
+  <meta name="keywords" content="RH Chamorshi, Rural Hospital Chamorshi, शासकीय ग्रामीण रुग्णालय चामोर्शी, चामोर्शी रुग्णालय, X-Ray Chamorshi, Gadchiroli Hospital">
+  <meta name="author" content="Rural Hospital Chamorshi">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="शासकीय ग्रामीण रुग्णालय चामोर्शी - Digital Hospital Portal">
+  <meta property="og:description" content="डिजिटल एक्स-रे, AI संगणक मदत व ऑनलाइन मेडिकल रिपोर्ट डाऊनलोड सिस्टीम.">
+  <meta property="og:image" content="https://cdn-icons-png.flaticon.com/512/3774/3774299.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Hospital",
+    "name": "शासकीय ग्रामीण रुग्णालय, चामोर्शी",
+    "alternateName": "Rural Hospital Chamorshi",
+    "description": "डिजिटल एक्स-रे, AI संगणक मदत व टेलिकन्सल्टेशन पोर्टल",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Chamorshi",
+      "addressRegion": "Maharashtra",
+      "addressCountry": "IN"
+    },
+    "medicalSpecialty": ["Radiology", "GeneralMedicine"]
+  }
+  </script>
+  
+  <link rel="manifest" id="pwa-manifest">
+  <meta name="theme-color" content="#0f4c81">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary-color: #0f4c81;
+      --primary-dark: #092c4e;
+      --accent-color: #00a896;
+      --danger-color: #e63946;
+      --warning-color: #f77f00;
+      --bg-color: #f4f7fe;
+      --card-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg-color); margin: 0; padding: 0; color: #2b2d42; }
+    
+    /* Dynamic Modern Header */
+    .hospital-header { 
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-color)); 
+      color: white; 
+      padding: 20px 15px; 
+      text-align: center; 
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15); 
+      border-bottom-left-radius: 15px;
+      border-bottom-right-radius: 15px;
+    }
+    .hospital-header h1 { margin: 0; font-size: 22px; letter-spacing: 0.5px; font-weight: 700; }
+    .hospital-header p { margin: 6px 0 0 0; font-size: 13px; opacity: 0.9; font-weight: 300; }
+    
+    .user-bar { 
+      background: #082032; 
+      color: #ffcc00; 
+      padding: 12px 20px; 
+      font-size: 13px; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .container { padding: 18px; max-width: 820px; margin: 0 auto; }
+    .card { 
+      background: var(--card-bg); 
+      padding: 20px; 
+      border-radius: 16px; 
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05); 
+      margin-bottom: 22px; 
+      border: 1px solid rgba(0,0,0,0.04);
+      transition: transform 0.2s ease;
+    }
+
+    /* Inputs & Select Elements */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: var(--primary-dark); }
+    .form-group input, .form-group select { 
+      width: 100%; 
+      padding: 12px; 
+      border: 1.5px solid #e2e8f0; 
+      border-radius: 8px; 
+      font-size: 14px; 
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+    
+    /* Button Styling */
+    .btn { width: 100%; background: var(--primary-color); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-danger { background: var(--danger-color); color: white; border: none; padding: 7px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .btn-warning { background: var(--warning-color); color: white; border: none; padding: 7px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .btn-success { background: #2b9348; color: white; border: none; padding: 9px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .btn-whatsapp { background: #25d366; color: white; border: none; padding: 7px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .btn-print { background: #6c757d; color: white; border: none; padding: 7px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .btn-download { background: #0077b6; color: white; border: none; padding: 7px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-pdf { background: #7209b7; color: white; border: none; padding: 7px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-install { background: #ffb703; color: #000; border: none; padding: 12px 16px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; margin-bottom: 15px; display: inline-flex; align-items: center; gap: 6px; width: 100%; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+    /* Search and Filter Box */
+    .filter-card { background: #ffffff; border-left: 6px solid var(--primary-color); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .search-box { flex: 2; min-width: 180px; }
+    .filter-dropdown { flex: 1; min-width: 140px; }
+
+    /* Admin Control Panel & API Config Card */
+    .admin-card { border-left: 6px solid var(--danger-color); background: #fffcfc; }
+    .api-config-card { background: #eef9ff; border: 1px solid #b8e2f2; border-radius: 10px; padding: 14px; margin-bottom: 15px; }
+    .api-config-card h4 { margin: 0 0 10px 0; color: var(--primary-dark); font-size: 14px; }
+    .admin-tools { background: #fff8e7; border: 1px solid #ffe8a1; border-radius: 10px; padding: 14px; margin-top: 15px; }
+    .admin-tools h4 { margin: 0 0 10px 0; color: #856404; font-size: 14px; }
+    .tool-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    
+    .doctor-list-table, .logs-table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 12px; }
+    .doctor-list-table th, .doctor-list-table td, .logs-table th, .logs-table td { padding: 8px 10px; border: 1px solid #e2e8f0; text-align: left; }
+    .doctor-list-table th, .logs-table th { background: var(--primary-color); color: white; }
+
+    /* X-Ray Feed Cards */
+    .xray-card { background: white; border-radius: 14px; padding: 18px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border-left: 6px solid var(--primary-color); position: relative; }
+    .xray-img-container { text-align: center; background: #000; border-radius: 10px; padding: 6px; margin-top: 12px; cursor: pointer; position: relative; overflow: hidden; }
+    .xray-img-container img { max-width: 100%; max-height: 450px; border-radius: 6px; object-fit: contain; }
+    .zoom-hint { position: absolute; bottom: 10px; right: 12px; background: rgba(0,0,0,0.8); color: #ffcc00; padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+
+    /* Patient Info & AI Findings */
+    .patient-header-box { background: #f0f4f8; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--primary-color); }
+    .ai-badge { background: #e8f4f8; color: #004e64; padding: 12px 16px; border-radius: 8px; font-weight: 500; margin-top: 12px; border-left: 4px solid #00a896; font-size: 13px; line-height: 1.5; white-space: pre-line; }
+    
+    /* Critical Highlight */
+    .critical-card { border: 3px solid var(--danger-color) !important; background: #fff5f5 !important; box-shadow: 0 4px 18px rgba(230, 57, 70, 0.25) !important; }
+    .critical-tag { background: var(--danger-color); color: white; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 11px; display: inline-block; margin-bottom: 6px; }
+
+    /* Tele-consultation Chat Box */
+    .chat-section { background: #f8f9fa; padding: 12px; border-radius: 10px; margin-top: 14px; border: 1px solid #e9ecef; }
+    .chat-box { max-height: 150px; overflow-y: auto; margin-bottom: 10px; }
+    .chat-msg { background: white; padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; border-left: 3px solid #2b9348; font-size: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .chat-input-group { display: flex; gap: 6px; }
+    .chat-input-group input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 12px; }
+
+    .action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 6px; }
+    .hidden { display: none !important; }
+
+    /* DICOM Viewer Modal */
+    .viewer-modal { 
+      display: none; 
+      position: fixed; 
+      z-index: 99999; 
+      left: 0; 
+      top: 0; 
+      width: 100vw; 
+      height: 100vh; 
+      background-color: #000000; 
+      text-align: center; 
+      color: white; 
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .viewer-modal.active { display: flex !important; }
+    .viewer-header { padding: 12px 18px; background: #082032; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .viewer-content-container { flex: 1; width: 100%; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #000000; position: relative; cursor: grab; user-select: none; touch-action: none; }
+    .viewer-content-container:active { cursor: grabbing; }
+    .viewer-image { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center; }
+    .viewer-controls { background: #111111; padding: 10px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; align-items: center; border-top: 1px solid #333; flex-shrink: 0; }
+    .viewer-btn { background: #0077b6; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: bold; }
+    .viewer-slider { width: 85px; vertical-align: middle; }
+
+    @media print {
+      body * { visibility: hidden; }
+      .print-area, .print-area * { visibility: visible; }
+      .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hospital-header no-print">
+    <h1>🏥 शासकीय ग्रामीण रुग्णालय, चामोर्शी</h1>
+    <p>डिजिटल एक्स-रे, AI संगणक मदत व टेलिकन्सल्टेशन पोर्टल</p>
+  </div>
+
+  <div id="user-bar" class="user-bar hidden no-print">
+    <span id="user-info">लॉगिन: डॉ.</span>
+    <button class="btn-danger" onclick="logout()">लॉग आऊट</button>
+  </div>
+
+  <div class="container">
+    <button id="pwa-install-btn" class="btn-install hidden no-print" onclick="installPWA()">
+      📲 RH Chamorshi App इन्स्टॉल करा
+    </button>
+
+    <div id="public-patient-view" class="card hidden" style="border-left: 6px solid #2b9348; text-align: center;">
+      <h3 style="margin-top: 0; color: #0f4c81;">📋 रुग्ण डिजिटल एक्स-रे व मेडिकल रिपोर्ट</h3>
+      
+      <div id="public-patient-info" class="patient-header-box" style="text-align: left;">माहिती लोड होत आहे...</div>
+      
+      <div style="background: #000; padding: 10px; border-radius: 10px; margin-bottom: 15px;">
+        <img id="public-dicom-img" src="" alt="Patient X-Ray" style="max-height: 450px; width: auto; max-width: 100%; border-radius: 6px;">
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button id="public-pdf-btn" class="btn-pdf hidden" style="padding: 14px; font-size: 15px; width: 100%; justify-content: center;" onclick="downloadPublicPdf()">
+          📄 ऑफिशियल PDF रिपोर्ट डाऊनलोड करा (Medical PDF)
+        </button>
+
+        <button class="btn-success" style="padding: 14px; font-size: 15px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="downloadCurrentPublicXray()">
+          📥 गॅलरीमध्ये एक्स-रे सेव्ह करा (Save Image)
+        </button>
+      </div>
+
+      <div id="public-ai-report" class="ai-badge" style="margin-top: 15px; text-align: left;"></div>
+      <div style="text-align: center; margin-top: 15px;">
+        <a href="./" style="font-size: 13px; color: #0f4c81; font-weight: bold; text-decoration: none;">🏠 मुख्य पोर्टलवर जा</a>
+      </div>
+    </div>
+
+    <div id="login-section" class="card no-print">
+      <h2 style="text-align:center; color:#0f4c81; margin-top:0;">स्टाफ / डॉक्टर लॉगिन</h2>
+      <div class="form-group">
+        <label>मोबाईल नंबर:</label>
+        <input type="tel" id="login-mobile" placeholder="१० अंकी मोबाईल नंबर टाका" maxlength="10">
+      </div>
+      <div class="form-group">
+        <label>पासवर्ड:</label>
+        <input type="password" id="login-password" placeholder="पासवर्ड टाका">
+      </div>
+      <button class="btn" onclick="login()">प्रवेश करा (Login)</button>
+    </div>
+
+    <div id="admin-section" class="card admin-card hidden no-print">
+      <h3 style="color:#0f4c81; margin-top:0;">👑 ॲडमिन कन्ट्रोल व व्यवस्थापन पॅनेल</h3>
+
+      <div class="api-config-card">
+        <h4 style="margin:0 0 6px 0;">🔑 Google Gemini / AI Vision API Key सेट करा:</h4>
+        <p style="font-size:11px; color:#555; margin-top:0;">ऑटोमॅटिक एक्स-रे AI विश्लेषणासाठी Google AI Studio ची API Key इथे एंटर करून सेव्ह करा.</p>
+        <div class="form-group" style="margin-bottom:8px;">
+          <input type="password" id="admin-api-key" placeholder="AI Studio Google API Key टाका (AIzaSy...)">
+        </div>
+        <button class="btn-success" style="padding:7px 14px; font-size:12px;" onclick="saveGoogleApiKey()">🔑 API Key सेव्ह करा</button>
+        <span id="api-status-msg" style="font-size:12px; font-weight:bold; margin-left:10px; color:#2b9348;"></span>
+      </div>
+      
+      <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:14px;">
+        <h4 style="margin:0 0 10px 0; color:#0f4c81;">➕ नवीन डॉक्टर / स्टाफ ॲड करा:</h4>
+        <div class="form-group"><input type="text" id="doc-name" placeholder="नाव (उदा. डॉ. सचिन देशमुख)"></div>
+        <div class="form-group"><input type="tel" id="doc-mobile" placeholder="१० अंकी मोबाईल नंबर" maxlength="10"></div>
+        <div class="form-group"><input type="password" id="doc-password" placeholder="पासवर्ड तयार करा"></div>
+        <div class="form-group">
+          <select id="doc-role">
+            <option value="doctor">डॉक्टर (Doctor)</option>
+            <option value="admin">ॲडमिन (Admin)</option>
+          </select>
+        </div>
+        <button class="btn-success" onclick="addDoctor()">स्टाफ ॲड करा</button>
+      </div>
+
+      <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:14px;">
+        <h4 style="margin:0 0 10px 0; color:#0f4c81;">👨‍⚕️ नोंदणीकृत डॉक्टर / स्टाफ यादी:</h4>
+        <div id="staff-list-container">स्टाफ यादी लोड होत आहे...</div>
+      </div>
+
+      <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:14px;">
+        <h4 style="margin:0 0 10px 0; color:#0f4c81;">📊 डॉक्टर लॉगिन ॲक्टिव्हिटी लॉग:</h4>
+        <div id="login-logs-container" style="max-height: 200px; overflow-y: auto;">लॉग लोड होत आहेत...</div>
+      </div>
+
+      <div class="admin-tools">
+        <h4>🧹 क्लाऊड स्टोरेज क्लिअरन्स टूल्स (Bulk Cleanup):</h4>
+        <div class="tool-buttons">
+          <button class="btn-warning" onclick="deleteOlderThan(8)">🗑️ मागील ८ दिवसांपेक्षा जुने डिलीट करा</button>
+          <button class="btn-warning" style="background:#f77f00; color:white;" onclick="deleteOlderThan(30)">📅 १ महिन्यापेक्षा जुने डिलीट करा</button>
+          <button class="btn-danger" onclick="deleteOlderThan(60)">🚨 २ महिन्यांपेक्षा जुने डिलीट करा</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="filter-section" class="card filter-card hidden no-print">
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="🔍 रुग्ण नाव, ID किंवा AI निकाल शोधा..." onkeyup="filterXrays()">
+      </div>
+      <div class="filter-dropdown">
+        <select id="date-filter" onchange="filterXrays()">
+          <option value="60">📅 शेवटचे २ महिने (Default)</option>
+          <option value="1">आजचे X-Ray</option>
+          <option value="8">मागील ८ दिवस</option>
+          <option value="custom">📅 विशिष्ट तारीख निवडा</option>
+          <option value="critical">🚨 विशेष लक्ष (Flagged)</option>
+          <option value="all">सर्व एक्स-रे (All Records)</option>
+        </select>
+      </div>
+      <div id="custom-date-container" class="hidden" style="width: 100%; margin-top: 5px;">
+        <label style="font-size: 11px; font-weight: bold; color: #0f4c81;">तारीख निवडा:</label>
+        <input type="date" id="selected-custom-date" onchange="filterXrays()" style="padding: 8px; border-radius: 6px; border: 1px solid #ccc; width: 100%;">
+      </div>
+    </div>
+
+    <div id="multi-delete-bar" class="card hidden no-print" style="padding:12px; background:#fff3cd; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <input type="checkbox" id="select-all" onclick="toggleSelectAll(this)">
+        <label for="select-all"><b>सर्व सेलेक्ट करा (Select All)</b></label>
+      </div>
+      <button class="btn-danger" onclick="deleteSelectedXrays()">🗑️ निवडलेले डिलीट करा</button>
+    </div>
+
+    <div id="xray-section" class="hidden">
+      <div id="xray-list">X-Ray लोड होत आहेत...</div>
+    </div>
+  </div>
+
+  <div id="dicom-modal" class="viewer-modal">
+    <div class="viewer-header">
+      <span style="font-weight: bold; font-size: 13px; color: #ffcc00;">🏥 RH Chamorshi - Medical DICOM Viewer</span>
+      <button class="viewer-btn" style="background:#e63946; padding: 6px 14px; font-size: 13px;" onclick="closeDicomViewer()">❌ बंद करा</button>
+    </div>
+
+    <div class="viewer-content-container" id="dicom-container">
+      <img id="dicom-image" class="viewer-image" src="" alt="HD Medical X-Ray View">
+    </div>
+
+    <div class="viewer-controls">
+      <button class="viewer-btn" onclick="adjustZoom(0.3)">🔍 झूम (+)</button>
+      <button class="viewer-btn" onclick="adjustZoom(-0.3)">🔍 आऊट (-)</button>
+      <button class="viewer-btn" style="background:#7209b7;" onclick="rotateDicom()">🔄 ९०° फिरवा</button>
+      
+      <label style="font-size: 11px;">ब्राईटनेस: 
+        <input type="range" id="bright-slider" class="viewer-slider" min="50" max="180" value="100" oninput="applyFilters()">
+      </label>
+      
+      <label style="font-size: 11px;">काँट्रास्ट: 
+        <input type="range" id="contrast-slider" class="viewer-slider" min="50" max="220" value="100" oninput="applyFilters()">
+      </label>
+
+      <button class="viewer-btn" style="background:#f77f00; color:black;" onclick="toggleInvert()">🔄 Negative</button>
+      <button class="viewer-btn" style="background:#0077b6;" onclick="resetDicomView()">↺ Reset</button>
+      <button class="viewer-btn" style="background:#2b9348;" onclick="downloadModalImage()">📥 डाऊनलोड</button>
+    </div>
+  </div>
+
+  <script>
+    // Supabase Credentials Updated for RH Chamorshi
+    const SUPABASE_URL = "https://tgiswqwjtbfiqbixskux.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnaXN3cXdqdGJmaXFiaXhza3V4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMzIxODMsImV4cCI6MjEwMjYwODE4M30.2EsGTfPJzrkrL-R_PbxG64GDY8Sq_bY_iBqEFTGRJYQ";
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let rawXrayData = [];
+    let currentZoom = 1;
+    let panX = 0, panY = 0;
+    let isDragging = false;
+    let startX = 0, startY = 0;
+    let rotationAngle = 0;
+    let isInverted = false;
+
+    let deferredPrompt = null;
+    let autoRefreshInterval = null;
+    let currentPublicImgUrl = '';
+    let currentPublicPdfUrl = '';
+
+    // Dynamic PWA Manifest Generation for RH Chamorshi
+    window.addEventListener('DOMContentLoaded', () => {
+      const manifestData = {
+        "name": "शासकीय ग्रामीण रुग्णालय चामोर्शी",
+        "short_name": "RH Chamorshi",
+        "start_url": "./",
+        "display": "standalone",
+        "background_color": "#f4f7fe",
+        "theme_color": "#0f4c81",
+        "icons": [{
+          "src": "https://cdn-icons-png.flaticon.com/512/3774/3774299.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }]
+      };
+      const stringManifest = JSON.stringify(manifestData);
+      const blob = new Blob([stringManifest], {type: 'application/json'});
+      document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => self.clients.claim());
+          self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+        `;
+        const swBlob = new Blob([swCode], {type: 'application/javascript'});
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(err => console.log('SW registration failed', err));
+      }
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwa-install-btn').classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('pwa-install-btn').classList.add('hidden');
+      }
+      deferredPrompt = null;
+    }
+
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('pwa-install-btn').classList.add('hidden');
+    });
+
+    window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const sharedImg = urlParams.get('img');
+      const sharedPdf = urlParams.get('pdf');
+      if (sharedImg || sharedPdf) {
+        loadPublicPatientViewer(sharedImg, sharedPdf, urlParams.get('name'), urlParams.get('id'), urlParams.get('ai'));
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('rh_chamorshi_user'));
+      if (savedUser) {
+        currentUser = savedUser;
+        showPortal(savedUser);
+      }
+    };
+
+    /* Google API Key Helper Functions */
+    function saveGoogleApiKey() {
+      const apiKey = document.getElementById('admin-api-key').value.trim();
+      if (!apiKey) {
+        alert("कृपया अचूक API Key एंटर करा!");
+        return;
+      }
+      localStorage.setItem('rh_google_api_key', apiKey);
+      const status = document.getElementById('api-status-msg');
+      status.innerText = "✓ सेव्ह झाली!";
+      setTimeout(() => status.innerText = "", 3000);
+    }
+
+    function loadGoogleApiKey() {
+      const savedKey = localStorage.getItem('rh_google_api_key');
+      if (savedKey) {
+        document.getElementById('admin-api-key').value = savedKey;
+      }
+    }
+
+    function loadPublicPatientViewer(imgUrl, pdfUrl, name, id, ai) {
+      currentPublicImgUrl = imgUrl || '';
+      currentPublicPdfUrl = pdfUrl || '';
+
+      document.getElementById('login-section').classList.add('hidden');
+      document.getElementById('public-patient-view').classList.remove('hidden');
+      
+      document.getElementById('public-patient-info').innerHTML = `
+        <h4 style="margin:0; color:#0f4c81;">📋 रुग्ण: <strong>${decodeURIComponent(name || 'अज्ञात')}</strong> | ID: ${decodeURIComponent(id || 'N/A')}</h4>
+      `;
+      document.getElementById('public-ai-report').innerHTML = `🤖 <strong>AI रिपोर्ट / निष्कर्ष:</strong><br>${decodeURIComponent(ai || 'AI विश्लेषण उपलब्ध नाही.')}`;
+      
+      if (imgUrl) {
+        document.getElementById('public-dicom-img').src = imgUrl;
+      } else {
+        document.getElementById('public-dicom-img').style.display = 'none';
+      }
+
+      if (currentPublicPdfUrl) {
+        document.getElementById('public-pdf-btn').classList.remove('hidden');
+      }
+    }
+
+    async function downloadCurrentPublicXray() {
+      if (!currentPublicImgUrl) return;
+      await downloadImageFile(currentPublicImgUrl, 'RH_Chamorshi_XRay.jpg');
+    }
+
+    function downloadPublicPdf() {
+      if (!currentPublicPdfUrl) return;
+      window.open(currentPublicPdfUrl, '_blank');
+    }
+
+    async function downloadImageFile(url, filename) {
+      try {
+        const response = await fetch(url);
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(blobUrl);
+      } catch (err) {
+        window.open(url, '_blank');
+      }
+    }
+
+    async function login() {
+      const mobile = document.getElementById('login-mobile').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+
+      if (!mobile || !password) { alert('कृपया मोबाईल नंबर आणि पासवर्ड टाका!'); return; }
+
+      const { data, error } = await _supabase
+        .from('hospital_staff')
+        .select('*')
+        .eq('mobile', mobile)
+        .eq('password', password)
+        .single();
+
+      if (error || !data) {
+        alert('मोबाईल नंबर किंवा पासवर्ड चुकीचा आहे!');
+      } else {
+        currentUser = data;
+        localStorage.setItem('rh_chamorshi_user', JSON.stringify(data));
+        
+        await _supabase.from('login_logs').insert([{
+          doctor_name: data.name,
+          mobile: data.mobile,
+          role: data.role,
+          login_time: new Date().toISOString()
+        }]);
+
+        showPortal(data);
+      }
+    }
+
+    function showPortal(user) {
+      document.getElementById('login-section').classList.add('hidden');
+      document.getElementById('user-bar').classList.remove('hidden');
+      document.getElementById('user-info').innerText = `लॉगिन: ${user.name} (${user.role.toUpperCase()})`;
+      
+      document.getElementById('filter-section').classList.remove('hidden');
+      document.getElementById('xray-section').classList.remove('hidden');
+
+      if (user.role === 'admin') {
+        document.getElementById('admin-section').classList.remove('hidden');
+        document.getElementById('multi-delete-bar').classList.remove('hidden');
+        loadGoogleApiKey();
+        fetchStaffList();
+        fetchLoginLogs();
+      }
+
+      fetchXrays();
+      
+      if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+      autoRefreshInterval = setInterval(fetchXrays, 5000);
+    }
+
+    async function fetchXrays() {
+      const { data: xrays } = await _supabase.from('xray_records').select('*').order('created_at', { ascending: false });
+      const { data: opinions } = await _supabase.from('xray_opinions').select('*').order('created_at', { ascending: true });
+
+      if (xrays) {
+        rawXrayData = xrays.map(x => ({
+          ...x,
+          comments: opinions ? opinions.filter(op => op.xray_id === x.id) : []
+        }));
+        filterXrays();
+      }
+    }
+
+    function filterXrays() {
+      const searchText = document.getElementById('search-input').value.toLowerCase();
+      const filterValue = document.getElementById('date-filter').value;
+      const customDateVal = document.getElementById('selected-custom-date').value;
+      const customDateContainer = document.getElementById('custom-date-container');
+
+      if (filterValue === 'custom') {
+        customDateContainer.classList.remove('hidden');
+      } else {
+        customDateContainer.classList.add('hidden');
+      }
+
+      const now = new Date();
+
+      let filtered = rawXrayData.filter(xray => {
+        const pName = (xray.patient_name || '').toLowerCase();
+        const pId = (xray.patient_id || '').toLowerCase();
+        const aiRep = (xray.ai_report || xray.ai_hint || '').toLowerCase();
+
+        const matchText = pName.includes(searchText) || pId.includes(searchText) || aiRep.includes(searchText);
+
+        const xrayDate = new Date(xray.created_at);
+        const diffDays = (now - xrayDate) / (1000 * 60 * 60 * 24);
+
+        let matchDate = true;
+        if (filterValue === '1') {
+          matchDate = diffDays <= 1;
+        } else if (filterValue === '8') {
+          matchDate = diffDays <= 8;
+        } else if (filterValue === '60') {
+          matchDate = diffDays <= 60;
+        } else if (filterValue === 'custom' && customDateVal) {
+          const selectedStr = new Date(customDateVal).toDateString();
+          const xrayStr = xrayDate.toDateString();
+          matchDate = (selectedStr === xrayStr);
+        } else if (filterValue === 'critical') {
+          matchDate = xray.is_flagged === true;
+        }
+
+        return matchText && matchDate;
+      });
+
+      renderXrayCards(filtered);
+    }
+
+    function renderXrayCards(xrays) {
+      let html = '';
+      xrays.forEach(xray => {
+        const date = new Date(xray.created_at).toLocaleString('mr-IN');
+        const isCritical = xray.is_flagged;
+        
+        const patientName = (xray.patient_name && xray.patient_name !== 'null') ? xray.patient_name : "नाव उपलब्ध नाही";
+        const aiReport = (xray.ai_report && xray.ai_report !== 'null') ? xray.ai_report : (xray.ai_hint || "AI विश्लेषण उपलब्ध नाही / प्रलंबित.");
+
+        let chatHtml = '';
+        xray.comments.forEach(c => {
+          chatHtml += `<div class="chat-msg"><b>${c.doctor_name}:</b> ${c.opinion_text}</div>`;
+        });
+
+        const isAdmin = currentUser && currentUser.role === 'admin';
+        const hasPdf = xray.pdf_url && xray.pdf_url !== 'null';
+
+        html += `
+          <div class="xray-card ${isCritical ? 'critical-card' : ''}" id="card-${xray.id}">
+            <div class="action-bar no-print">
+              <div>
+                ${isAdmin ? `<input type="checkbox" class="xray-select-box" data-id="${xray.id}" data-url="${xray.image_url}" data-pdf="${xray.pdf_url}"> ` : ''}
+                ${isCritical ? '<span class="critical-tag">🚨 विशेष लक्ष देण्याची गरज</span>' : ''}
+              </div>
+              <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                ${hasPdf ? `<button class="btn-pdf" onclick="window.open('${xray.pdf_url}', '_blank')">📄 PDF रिपोर्ट</button>` : ''}
+                <button class="btn-whatsapp" onclick="sendToPatient('${patientName}', '${xray.patient_id}', '${xray.image_url}', '${xray.pdf_url || ''}', '${encodeURIComponent(aiReport)}')">📲 रुग्णाला पाठवा</button>
+                <button class="btn-download" onclick="downloadImageFile('${xray.image_url}', 'XRay_${patientName.replace(/\s+/g, '_')}.jpg')">📥 डाऊनलोड</button>
+                <button class="btn-warning" onclick="toggleFlag(${xray.id}, ${isCritical})">${isCritical ? '🚩 अनफ्लॅग' : '🚩 विशेष लक्ष'}</button>
+                <button class="btn-print" onclick="printReport(${xray.id})">🖨️ प्रिंट</button>
+                ${isAdmin ? `<button class="btn-danger" style="margin-left:4px;" onclick="deleteSingleXray('${xray.id}', '${xray.image_url}', '${xray.pdf_url}')">🗑️ डिलीट</button>` : ''}
+              </div>
+            </div>
+
+            <div class="patient-header-box">
+              <h4 style="margin:0; color:#0f4c81;">📋 रुग्ण: <strong>${patientName}</strong> | ID: ${xray.patient_id || 'N/A'}</h4>
+            </div>
+            
+            <div class="xray-img-container" onclick="openDicomViewer('${xray.image_url}')">
+              <img src="${xray.image_url}" alt="X-Ray Image">
+              <div class="zoom-hint">🔍 फुल-स्क्रीन HD मेडिकल व्ह्यूसाठी क्लिक करा</div>
+            </div>
+
+            <div class="ai-badge">🤖 <strong>AI रिपोर्ट / निष्कर्ष:</strong><br>${aiReport}</div>
+            <p style="font-size:11px; color:#666; margin-top:8px;">तारीख व वेळ: ${date}</p>
+
+            <div class="chat-section">
+              <h5 style="margin:0 0 6px 0; color:#0f4c81;">💬 डॉक्टरांचे अभिप्राय / चर्चा:</h5>
+              <div class="chat-box">${chatHtml || '<i style="color:#888; font-size:11px;">अजून कोणताही अभिप्राय दिलेला नाही.</i>'}</div>
+              <div class="chat-input-group no-print">
+                <input type="text" id="input-${xray.id}" placeholder="तुमचे मत / टिप्पणी लिहा...">
+                <button class="btn-success" style="padding:6px 14px; font-size:12px;" onclick="sendOpinion(${xray.id})">पाठवा</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('xray-list').innerHTML = html || '<p style="text-align:center; color:#777; padding:20px;">एकही X-Ray आढळला नाही.</p>';
+    }
+
+    /* DICOM Viewer Functions */
+    function openDicomViewer(imageUrl) {
+      document.getElementById('dicom-image').src = imageUrl;
+      const modal = document.getElementById('dicom-modal');
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      resetDicomView();
+      initPanZoomListeners();
+    }
+
+    function closeDicomViewer() {
+      const modal = document.getElementById('dicom-modal');
+      modal.classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+
+    function adjustZoom(amount) {
+      currentZoom = Math.max(0.5, Math.min(5.0, currentZoom + amount));
+      applyFilters();
+    }
+
+    function rotateDicom() {
+      rotationAngle = (rotationAngle + 90) % 360;
+      applyFilters();
+    }
+
+    function toggleInvert() {
+      isInverted = !isInverted;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const img = document.getElementById('dicom-image');
+      const brightness = document.getElementById('bright-slider').value;
+      const contrast = document.getElementById('contrast-slider').value;
+      
+      let filterStr = `brightness(${brightness}%) contrast(${contrast}%)`;
+      if (isInverted) filterStr += ` invert(100%)`;
+      
+      img.style.filter = filterStr;
+      img.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom}) rotate(${rotationAngle}deg)`;
+    }
+
+    function resetDicomView() {
+      currentZoom = 1;
+      panX = 0; panY = 0;
+      rotationAngle = 0;
+      isInverted = false;
+      document.getElementById('bright-slider').value = 100;
+      document.getElementById('contrast-slider').value = 100;
+      applyFilters();
+    }
+
+    function initPanZoomListeners() {
+      const container = document.getElementById('dicom-container');
+      if (container.dataset.initialized) return;
+      container.dataset.initialized = "true";
+
+      const getPos = (e) => {
+        if (e.touches && e.touches.length > 0) {
+          return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+        return { x: e.clientX, y: e.clientY };
+      };
+
+      const startDrag = (e) => {
+        isDragging = true;
+        const pos = getPos(e);
+        startX = pos.x - panX;
+        startY = pos.y - panY;
+      };
+
+      const doDrag = (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        panX = pos.x - startX;
+        panY = pos.y - startY;
+        applyFilters();
+      };
+
+      const stopDrag = () => { isDragging = false; };
+
+      container.addEventListener('mousedown', startDrag);
+      window.addEventListener('mousemove', doDrag);
+      window.addEventListener('mouseup', stopDrag);
+
+      container.addEventListener('touchstart', startDrag, { passive: false });
+      window.addEventListener('touchmove', doDrag, { passive: false });
+      window.addEventListener('touchend', stopDrag);
+
+      container.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        adjustZoom(e.deltaY < 0 ? 0.15 : -0.15);
+      }, { passive: false });
+    }
+
+    function downloadModalImage() {
+      const imgUrl = document.getElementById('dicom-image').src;
+      downloadImageFile(imgUrl, 'RH_Chamorshi_XRay.jpg');
+    }
+
+    /* Action Handlers */
+    function sendToPatient(patientName, patientId, imageUrl, pdfUrl, encodedAiReport) {
+      let mobile = prompt("रुग्णाचा १० अंकी मोबाईल नंबर टाका:");
+      if (!mobile) return;
+      mobile = mobile.trim();
+      if (mobile.length !== 10 || isNaN(mobile)) { alert("अचूक १० अंकी मोबाईल नंबर टाका!"); return; }
+
+      const baseUrl = window.location.href.split('?')[0];
+      const patientLink = `${baseUrl}?img=${encodeURIComponent(imageUrl)}&pdf=${encodeURIComponent(pdfUrl || '')}&name=${encodeURIComponent(patientName)}&id=${encodeURIComponent(patientId)}&ai=${encodedAiReport}`;
+
+      let message = `🏥 *शासकीय ग्रामीण रुग्णालय, चामोर्शी*\n\nनमस्ते *${patientName}*,\nआपला डिजिटल X-Ray व मेडिकल रिपोर्ट तयार आहे.\n📋 *रुग्ण ID:* ${patientId}\n\n🔗 *खालील लिंकवर क्लिक करून तुमचा एक्स-रे आणि PDF रिपोर्ट डाऊनलोड करा:*\n${patientLink}\n\nकाळजी घ्या व डॉक्टरांच्या सल्ल्यानुसार औषधोपचार घ्या!`;
+      window.open(`https://wa.me/91${mobile}?text=${encodeURIComponent(message)}`, '_blank');
+    }
+
+    async function deleteSingleXray(id, imageUrl, pdfUrl) {
+      if (!confirm("तुम्ही नक्की हा X-Ray आणि PDF कायमचा डिलीट करू इच्छिता?")) return;
+
+      const filesToRemove = [];
+      if (imageUrl) filesToRemove.push(imageUrl.substring(imageUrl.lastIndexOf('/') + 1));
+      if (pdfUrl && pdfUrl !== 'null') filesToRemove.push(pdfUrl.substring(pdfUrl.lastIndexOf('/') + 1));
+
+      if (filesToRemove.length > 0) {
+        await _supabase.storage.from('xrays').remove(filesToRemove);
+      }
+
+      const { error } = await _supabase.from('xray_records').delete().eq('id', id);
+
+      if (error) {
+        alert("डिलीट करताना त्रुटी आली: " + error.message);
+      } else {
+        alert("X-Ray आणि PDF डिलीट झाले!");
+        fetchXrays();
+      }
+    }
+
+    async function deleteOlderThan(days) {
+      if (!confirm(`तुम्ही नक्की मागील ${days} दिवसांपेक्षा जुने सर्व X-Ray आणि PDF डिलीट करू इच्छिता?`)) return;
+
+      const cutoffDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+      const { data: oldRecords } = await _supabase.from('xray_records').select('*').lt('created_at', cutoffDate);
+
+      if (!oldRecords || oldRecords.length === 0) {
+        alert(`${days} दिवसांपेक्षा जुना एकही X-Ray आढळला नाही.`);
+        return;
+      }
+
+      const filesToDelete = [];
+      oldRecords.forEach(r => {
+        if (r.image_url) filesToDelete.push(r.image_url.substring(r.image_url.lastIndexOf('/') + 1));
+        if (r.pdf_url) filesToDelete.push(r.pdf_url.substring(r.pdf_url.lastIndexOf('/') + 1));
+      });
+
+      const idsToDelete = oldRecords.map(r => r.id);
+
+      if (filesToDelete.length > 0) {
+        await _supabase.storage.from('xrays').remove(filesToDelete);
+      }
+      await _supabase.from('xray_records').delete().in('id', idsToDelete);
+
+      alert(`${oldRecords.length} जुने X-Ray व PDF डिलीट झाले!`);
+      fetchXrays();
+    }
+
+    function toggleSelectAll(master) {
+      document.querySelectorAll('.xray-select-box').forEach(cb => cb.checked = master.checked);
+    }
+
+    async function deleteSelectedXrays() {
+      const selected = document.querySelectorAll('.xray-select-box:checked');
+      if (selected.length === 0) { alert("कृपया डिलीट करायचे X-Ray सेलेक्ट करा!"); return; }
+
+      if (!confirm(`तुम्ही नक्की ${selected.length} X-Ray आणि त्यांचे PDF डिलीट करू इच्छिता?`)) return;
+
+      const ids = []; const files = [];
+      selected.forEach(cb => {
+        ids.push(cb.dataset.id);
+        if (cb.dataset.url) files.push(cb.dataset.url.substring(cb.dataset.url.lastIndexOf('/') + 1));
+        if (cb.dataset.pdf && cb.dataset.pdf !== 'null') files.push(cb.dataset.pdf.substring(cb.dataset.pdf.lastIndexOf('/') + 1));
+      });
+
+      if (files.length > 0) {
+        await _supabase.storage.from('xrays').remove(files);
+      }
+      await _supabase.from('xray_records').delete().in('id', ids);
+
+      alert("निवडलेले X-Ray डिलीट झाले!");
+      fetchXrays();
+    }
+
+    async function toggleFlag(xrayId, currentStatus) {
+      await _supabase.from('xray_records').update({ is_flagged: !currentStatus }).eq('id', xrayId);
+      fetchXrays();
+    }
+
+    function printReport(xrayId) {
+      const card = document.getElementById(`card-${xrayId}`);
+      card.classList.add('print-area');
+      window.print();
+      card.classList.remove('print-area');
+    }
+
+    async function sendOpinion(xrayId) {
+      const inputEl = document.getElementById(`input-${xrayId}`);
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      await _supabase.from('xray_opinions').insert([{ xray_id: xrayId, doctor_name: currentUser.name, opinion_text: text }]);
+      inputEl.value = '';
+      fetchXrays();
+    }
+
+    async function addDoctor() {
+      const name = document.getElementById('doc-name').value.trim();
+      const mobile = document.getElementById('doc-mobile').value.trim();
+      const password = document.getElementById('doc-password').value.trim();
+      const role = document.getElementById('doc-role').value;
+
+      if (!name || !mobile || !password) { alert('सर्व माहिती भरा!'); return; }
+
+      const { error } = await _supabase.from('hospital_staff').insert([{ name, mobile, password, role }]);
+      if (error) {
+        alert('हा मोबाईल नंबर आधीच रजिस्टर आहे किंवा त्रुटी आहे!');
+      } else {
+        alert('स्टाफ यशस्वीरीत्या ॲड झाला!');
+        document.getElementById('doc-name').value = ''; 
+        document.getElementById('doc-mobile').value = ''; 
+        document.getElementById('doc-password').value = '';
+        fetchStaffList();
+      }
+    }
+
+    async function fetchStaffList() {
+      const { data: staff } = await _supabase.from('hospital_staff').select('*');
+      if (!staff || staff.length === 0) {
+        document.getElementById('staff-list-container').innerHTML = '<p style="font-size:12px; color:#666;">एकही डॉक्टर नोंदणीकृत नाही.</p>';
+        return;
+      }
+
+      let tableHtml = `<table class="doctor-list-table"><thead><tr><th>नाव</th><th>मोबाईल</th><th>रोल</th><th>ॲक्शन</th></tr></thead><tbody>`;
+
+      staff.forEach(s => {
+        tableHtml += `
+          <tr>
+            <td>${s.name}</td>
+            <td>${s.mobile}</td>
+            <td><strong>${s.role.toUpperCase()}</strong></td>
+            <td>
+              ${s.mobile !== currentUser.mobile ? `<button class="btn-danger" style="padding:2px 6px; font-size:10px;" onclick="removeStaff(${s.id})">काढून टाका</button>` : '<i style="color:#2b9348;">Self</i>'}
+            </td>
+          </tr>
+        `;
+      });
+
+      tableHtml += '</tbody></table>';
+      document.getElementById('staff-list-container').innerHTML = tableHtml;
+    }
+
+    async function removeStaff(id) {
+      if (!confirm("तुम्ही नक्की या स्टाफ मेंबरला काढू इच्छिता?")) return;
+      await _supabase.from('hospital_staff').delete().eq('id', id);
+      alert("स्टाफ मेंबर काढून टाकला आहे.");
+      fetchStaffList();
+    }
+
+    async function fetchLoginLogs() {
+      const { data: logs, error } = await _supabase.from('login_logs').select('*').order('login_time', { ascending: false }).limit(25);
+      
+      if (error || !logs || logs.length === 0) {
+        document.getElementById('login-logs-container').innerHTML = '<p style="font-size:12px; color:#666;">कोणतीही लॉगिन ॲक्टिव्हिटी उपलब्ध नाही.</p>';
+        return;
+      }
+
+      let logTableHtml = `<table class="logs-table"><thead><tr><th>डॉक्टरचे नाव</th><th>मोबाईल</th><th>रोल</th><th>लॉगिन वेळ</th></tr></thead><tbody>`;
+
+      logs.forEach(l => {
+        const timeFormatted = new Date(l.login_time).toLocaleString('mr-IN');
+        logTableHtml += `
+          <tr>
+            <td>${l.doctor_name}</td>
+            <td>${l.mobile}</td>
+            <td>${l.role.toUpperCase()}</td>
+            <td>${timeFormatted}</td>
+          </tr>
+        `;
+      });
+
+      logTableHtml += '</tbody></table>';
+      document.getElementById('login-logs-container').innerHTML = logTableHtml;
+    }
+
+    function logout() {
+      localStorage.removeItem('rh_chamorshi_user');
+      location.reload();
+    }
+  </script>
+</body>
+</html>
